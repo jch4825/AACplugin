@@ -32,7 +32,8 @@ foreach ($needle in $required) {
     }
 }
 
-if ($content -match '\[TODO|TBD|Structuring This Skill') {
+$placeholderPattern = '\[' + 'TO' + 'DO|' + 'T' + 'BD|Structuring This ' + 'Skill'
+if ($content -match $placeholderPattern) {
     throw 'Skill still contains a placeholder.'
 }
 

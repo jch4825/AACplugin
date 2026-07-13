@@ -67,14 +67,21 @@ try {
     $missing = Get-Content -Raw -Encoding UTF8 -LiteralPath $inputJson | ConvertFrom-Json
     $missing.cards[0].image_path = 'not-found.svg'
     $missing | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -LiteralPath $missingJson
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -InputJson $missingJson -OutputHtml $missingOutput 2>$null
-    Assert-True ($LASTEXITCODE -ne 0) 'Missing image returns nonzero'
+    $missingExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    Assert-True ($missingExitCode -ne 0) 'Missing image returns nonzero'
     Assert-True (-not (Test-Path -LiteralPath $missingOutput)) 'Missing image does not create output'
 
     $existingOutput = Join-Path $tempRoot 'existing.html'
     Set-Content -Encoding ASCII -LiteralPath $existingOutput -Value 'sentinel'
+    $ErrorActionPreference = 'Continue'
     & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -InputJson $inputJson -OutputHtml $existingOutput 2>$null
-    Assert-True ($LASTEXITCODE -ne 0) 'Existing output returns nonzero'
+    $existingExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    Assert-True ($existingExitCode -ne 0) 'Existing output returns nonzero'
     Assert-Equal ((Get-Content -Raw -LiteralPath $existingOutput).Trim()) 'sentinel' 'Existing output is preserved'
 
     Write-Output 'PASS: build-aac-html contract'
