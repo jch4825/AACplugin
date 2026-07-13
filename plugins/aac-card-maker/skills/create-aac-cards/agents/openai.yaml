@@ -1,0 +1,4 @@
+interface:
+  display_name: "AAC 카드 만들기"
+  short_description: "학생 맞춤 AAC 카드와 A4 인쇄물을 만듭니다"
+  default_prompt: "Use $create-aac-cards to create profile-adapted AAC cards and printable A4 HTML."
