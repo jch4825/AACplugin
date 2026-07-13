@@ -1,0 +1,16 @@
+{
+  "name": "aac-card-maker",
+  "version": "0.1.0",
+  "description": "Create profile-adapted AAC cards and editable A4 print layouts.",
+  "author": { "name": "jch4825" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AAC Card Maker",
+    "shortDescription": "학생 맞춤 AAC 카드와 A4 인쇄물을 만듭니다.",
+    "longDescription": "학생의 시각 특성에 맞는 AAC 이미지를 만들고 글자와 이미지를 편집할 수 있는 독립형 A4 HTML로 구성합니다.",
+    "developerName": "jch4825",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["학생 프로필을 선택하고 편집 가능한 AAC 카드 HTML을 만들어 주세요."]
+  }
+}
