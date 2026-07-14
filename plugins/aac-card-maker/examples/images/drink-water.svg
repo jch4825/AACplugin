@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Person drinking water illustration">
+  <rect width="600" height="600" rx="44" fill="#eef8ff"/>
+  <circle cx="250" cy="170" r="78" fill="#f2c7a5"/>
+  <path d="M145 500c8-145 58-225 125-225s118 80 126 225" fill="#49a36f"/>
+  <path d="M310 248c45 18 78 49 95 92" fill="none" stroke="#f2c7a5" stroke-width="38" stroke-linecap="round"/>
+  <path d="M407 305h76l-12 117h-52z" fill="#8fd3ff" stroke="#276e9b" stroke-width="9"/>
+  <path d="M421 326h48l-6 70h-35z" fill="#d8f3ff"/>
+</svg>

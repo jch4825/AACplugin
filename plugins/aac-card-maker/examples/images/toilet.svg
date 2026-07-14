@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Bathroom toilet illustration">
+  <rect width="600" height="600" rx="44" fill="#f4f8fb"/>
+  <rect x="160" y="95" width="280" height="215" rx="28" fill="#ffffff" stroke="#547080" stroke-width="12"/>
+  <circle cx="397" cy="135" r="13" fill="#4c9bd6"/>
+  <path d="M135 300h330c0 98-54 165-147 174v52h80v31H202v-31h76v-53c-87-14-143-80-143-173z" fill="#ffffff" stroke="#547080" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M178 327h244c-17 62-62 96-122 96s-105-34-122-96z" fill="#d9f1ff"/>
+</svg>
