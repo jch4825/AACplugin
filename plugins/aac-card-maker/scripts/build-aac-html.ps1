@@ -89,6 +89,7 @@ try {
             id = $id
             label = $label
             image_data = "data:$mime;base64,$base64"
+            imageTransform = [ordered]@{ scale = 1; x = 0; y = 0 }
         }
     }
 
@@ -96,6 +97,7 @@ try {
         title = $title
         profile_alias = $profileAlias
         cards_per_page = $cardsPerPage
+        fontSize = 32
         cards = @($embeddedCards)
     }
     $json = $state | ConvertTo-Json -Depth 8 -Compress

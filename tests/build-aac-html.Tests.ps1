@@ -58,9 +58,29 @@ try {
         'cloneCard',
         'deleteCard',
         'moveCard',
-        'saveHtml'
+        'saveHtml',
+        'fontSize',
+        'setFontSize',
+        'imageTransform',
+        'dblclick',
+        'pointerdown',
+        'resize-handle',
+        'startImageDrag',
+        'startImageResize'
     )
     foreach ($needle in $required) { Assert-Contains $html $needle }
+
+    $stateMatch = [regex]::Match(
+        $html,
+        '/\*__AAC_STATE_START__\*/const state = (?<json>\{.*?\});/\*__AAC_STATE_END__\*/',
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+    Assert-True $stateMatch.Success 'Generated HTML contains serialized editor state'
+    $embeddedState = $stateMatch.Groups['json'].Value | ConvertFrom-Json
+    Assert-Equal $embeddedState.fontSize 32 'Default global font size is serialized'
+    Assert-Equal $embeddedState.cards[0].imageTransform.scale 1 'Default image scale is serialized'
+    Assert-Equal $embeddedState.cards[0].imageTransform.x 0 'Default image X position is serialized'
+    Assert-Equal $embeddedState.cards[0].imageTransform.y 0 'Default image Y position is serialized'
 
     $missingJson = Join-Path $tempRoot 'missing.json'
     $missingOutput = Join-Path $tempRoot 'missing.html'
