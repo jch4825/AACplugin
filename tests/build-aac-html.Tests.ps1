@@ -9,8 +9,12 @@ function Assert-Contains([string]$Text, [string]$Needle) {
 }
 
 function Invoke-Builder([string]$InputJson, [string]$OutputHtml) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $script:Builder -InputJson $InputJson -OutputHtml $OutputHtml 2>&1
-    return $LASTEXITCODE
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $script:Builder -InputJson $InputJson -OutputHtml $OutputHtml *> $null
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
+    return $exitCode
 }
 
 $script:Builder = Join-Path (Split-Path $PSScriptRoot -Parent) 'plugins/aac-card-maker/scripts/build-aac-html.ps1'

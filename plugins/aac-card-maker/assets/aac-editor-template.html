@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AAC 카드 편집기</title>
+  <style>
+    :root { --card-font-size: 32px; color-scheme: light; font-family: system-ui, "Malgun Gothic", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #edf1f5; color: #17202a; }
+    button, input { font: inherit; }
+    button { min-height: 38px; border: 1px solid #98a4b3; border-radius: 7px; background: #fff; padding: 6px 11px; cursor: pointer; }
+    button:hover { background: #f5f8fb; }
+    .toolbar { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #c8d0da; box-shadow: 0 2px 8px #0001; }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid #d8dee6; }
+    .toolbar label { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+    #font-size { width: 150px; }
+    #font-size-value { min-width: 46px; font-variant-numeric: tabular-nums; }
+    #pages { display: grid; justify-content: center; gap: 14mm; padding: 14mm 0; }
+    .page { width: 210mm; height: 297mm; padding: 10mm; background: white; border: 2px dashed #d22; box-shadow: 0 4px 20px #0002; break-after: page; overflow: hidden; }
+    .page-caption { height: 7mm; color: #b51f1f; font-size: 12px; text-align: right; }
+    .cards { height: calc(100% - 7mm); display: grid; gap: 5mm; place-items: center; }
+    .cards[data-layout="1"] { grid-template: repeat(1, minmax(0, 1fr)) / repeat(1, minmax(0, 1fr)); }
+    .cards[data-layout="2"] { grid-template: repeat(2, minmax(0, 1fr)) / repeat(1, minmax(0, 1fr)); }
+    .cards[data-layout="4"] { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .cards[data-layout="8"] { grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .card { position: relative; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; border: 1.2mm solid #202832; border-radius: 3mm; background: #fff; overflow: hidden; }
+    .card-image { position: relative; height: 80%; overflow: hidden; background: #fff; }
+    .card-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: translate(calc(var(--image-x, 0) * 1%), calc(var(--image-y, 0) * 1%)) scale(var(--image-scale, 1)); transform-origin: center; user-select: none; touch-action: none; -webkit-user-drag: none; }
+    .card-label { height: 20%; display: grid; place-items: center; padding: 2mm; border-top: .5mm solid #202832; font-size: var(--card-font-size); font-weight: 750; line-height: 1.15; text-align: center; overflow: hidden; }
+    .selection-outline { position: absolute; inset: 3px; z-index: 3; display: none; border: 3px solid #1677ff; pointer-events: none; }
+    .card-image.selected .selection-outline { display: block; }
+    .resize-handle { position: absolute; z-index: 4; display: none; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 2px; background: #1677ff; touch-action: none; }
+    .card-image.selected .resize-handle { display: block; }
+    .resize-handle[data-corner="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+    .resize-handle[data-corner="ne"] { top: 0; right: 0; cursor: nesw-resize; }
+    .resize-handle[data-corner="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
+    .resize-handle[data-corner="se"] { right: 0; bottom: 0; cursor: nwse-resize; }
+    .card-actions { position: absolute; z-index: 8; top: 5px; right: 5px; display: none; flex-wrap: wrap; justify-content: end; gap: 4px; max-width: calc(100% - 10px); }
+    body.editing .card-actions { display: flex; }
+    .card-actions button { min-height: 28px; padding: 2px 7px; font-size: 12px; background: #fffd; }
+    .replace-input { display: none; }
+    .hint { margin-left: auto; color: #5e6a78; font-size: 13px; }
+    @media screen and (max-width: 850px) {
+      #pages { justify-content: start; padding: 20px; overflow-x: auto; }
+      .page { transform-origin: top left; }
+    }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .toolbar, .edit-only, .page-caption, .selection-outline, .resize-handle, .card-actions { display: none !important; }
+      #pages { display: block; padding: 0; }
+      .page { margin: 0; border: 0; box-shadow: none; break-after: page; }
+      .cards { height: 100%; }
+      .card-image.selected .selection-outline, .card-image.selected .resize-handle { display: none !important; }
+    }
+  </style>
+</head>
+<body class="editing">
+  <header class="toolbar">
+    <div class="toolbar-group" aria-label="페이지당 카드 수">
+      <strong>페이지당</strong>
+      <button type="button" data-layout="1" onclick="setLayout(1)">1장</button>
+      <button type="button" data-layout="2" onclick="setLayout(2)">2장</button>
+      <button type="button" data-layout="4" onclick="setLayout(4)">4장</button>
+      <button type="button" data-layout="8" onclick="setLayout(8)">8장</button>
+    </div>
+    <div class="toolbar-group">
+      <label for="font-size">전체 글자 크기
+        <input id="font-size" type="range" min="12" max="72" step="1" oninput="setFontSize(this.value)">
+        <output id="font-size-value" for="font-size">32px</output>
+      </label>
+    </div>
+    <div class="toolbar-group">
+      <button type="button" onclick="addCard()">카드 추가</button>
+      <button type="button" onclick="saveHtml()">HTML 저장</button>
+      <button type="button" onclick="window.print()">인쇄</button>
+    </div>
+    <span class="hint">이미지를 더블 클릭한 뒤 드래그하거나 모서리를 조절하세요.</span>
+  </header>
+  <main id="pages"></main>
+  <script id="aac-state" type="application/json">__AAC_DATA__</script>
+  <script>
+    'use strict';
+    const VALID_LAYOUTS = [1, 2, 4, 8];
+    const DEFAULT_TRANSFORM = Object.freeze({ scale: 1, x: 0, y: 0 });
+    const state = normalizeState(JSON.parse(document.getElementById('aac-state').textContent));
+    let selectedCardId = null;
+    let pointerOperation = null;
+
+    function clamp(value, min, max) { return Math.min(max, Math.max(min, Number(value))); }
+    function copyTransform(value) {
+      const source = value && typeof value === 'object' ? value : DEFAULT_TRANSFORM;
+      return { scale: clamp(Number(source.scale) || 1, .25, 4), x: clamp(Number(source.x) || 0, -80, 80), y: clamp(Number(source.y) || 0, -80, 80) };
+    }
+    function normalizeState(value) {
+      const safe = value && typeof value === 'object' ? value : {};
+      safe.cards_per_page = VALID_LAYOUTS.includes(Number(safe.cards_per_page)) ? Number(safe.cards_per_page) : 4;
+      safe.fontSize = clamp(Number(safe.fontSize) || 32, 12, 72);
+      safe.cards = Array.isArray(safe.cards) ? safe.cards.map((card, index) => ({
+        id: String(card.id || `card-${index + 1}`), label: String(card.label || ''),
+        image_data: String(card.image_data || placeholderImage()), imageTransform: copyTransform(card.imageTransform)
+      })) : [];
+      return safe;
+    }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+    function placeholderImage() {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#eef2f6"/><path d="M90 290l80-90 55 60 40-45 55 75z" fill="#9aa8b7"/><circle cx="145" cy="130" r="35" fill="#9aa8b7"/></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    function uniqueId(base = 'card') {
+      const used = new Set(state.cards.map(card => card.id)); let suffix = 1; let id = base;
+      while (used.has(id)) id = `${base}-${++suffix}`;
+      return id;
+    }
+    function getCard(id) { return state.cards.find(card => card.id === id); }
+    function applyTransform(frame, transform) {
+      const image = frame.querySelector('img'); if (!image) return;
+      image.style.setProperty('--image-scale', transform.scale);
+      image.style.setProperty('--image-x', transform.x);
+      image.style.setProperty('--image-y', transform.y);
+    }
+    function render() {
+      document.documentElement.style.setProperty('--card-font-size', `${state.fontSize}px`);
+      document.getElementById('font-size').value = state.fontSize;
+      document.getElementById('font-size-value').textContent = `${state.fontSize}px`;
+      const pages = [];
+      for (let offset = 0; offset < state.cards.length || offset === 0; offset += state.cards_per_page) pages.push(state.cards.slice(offset, offset + state.cards_per_page));
+      document.getElementById('pages').innerHTML = pages.map((cards, pageIndex) => `
+        <section class="page"><div class="page-caption">A4 ${pageIndex + 1} / ${pages.length}</div>
+          <div class="cards" data-layout="${state.cards_per_page}">${cards.map(cardTemplate).join('')}</div>
+        </section>`).join('');
+      bindCardEvents();
+    }
+    function cardTemplate(card) {
+      const selected = card.id === selectedCardId ? ' selected' : '';
+      return `<article class="card" data-card-id="${escapeHtml(card.id)}">
+        <div class="card-actions edit-only">
+          <button type="button" data-action="replace">사진 교체</button><button type="button" data-action="clone">복제</button>
+          <button type="button" data-action="up">앞으로</button><button type="button" data-action="down">뒤로</button><button type="button" data-action="delete">삭제</button>
+          <input class="replace-input" type="file" accept="image/*">
+        </div>
+        <div class="card-image${selected}" data-card-id="${escapeHtml(card.id)}">
+          <img src="${escapeHtml(card.image_data)}" alt="" draggable="false" style="--image-scale:${card.imageTransform.scale};--image-x:${card.imageTransform.x};--image-y:${card.imageTransform.y}">
+          <span class="selection-outline edit-only"></span>
+          ${['nw','ne','sw','se'].map(corner => `<span class="resize-handle edit-only" data-corner="${corner}"></span>`).join('')}
+        </div>
+        <div class="card-label" contenteditable="true" spellcheck="false">${escapeHtml(card.label)}</div>
+      </article>`;
+    }
+    function bindCardEvents() {
+      document.querySelectorAll('.card').forEach(cardElement => {
+        const id = cardElement.dataset.cardId; const frame = cardElement.querySelector('.card-image'); const image = frame.querySelector('img');
+        image.addEventListener('dblclick', event => { event.preventDefault(); selectImage(id); });
+        image.addEventListener('pointerdown', event => { if (selectedCardId === id) startImageDrag(event, id, frame); });
+        frame.querySelectorAll('.resize-handle').forEach(handle => handle.addEventListener('pointerdown', event => startImageResize(event, id, frame, handle.dataset.corner)));
+        cardElement.querySelector('.card-label').addEventListener('input', event => updateLabel(id, event.currentTarget.textContent));
+        const fileInput = cardElement.querySelector('.replace-input');
+        cardElement.querySelector('[data-action="replace"]').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', event => replaceImage(id, event.currentTarget.files[0]));
+        cardElement.querySelector('[data-action="clone"]').addEventListener('click', () => cloneCard(id));
+        cardElement.querySelector('[data-action="delete"]').addEventListener('click', () => deleteCard(id));
+        cardElement.querySelector('[data-action="up"]').addEventListener('click', () => moveCard(id, -1));
+        cardElement.querySelector('[data-action="down"]').addEventListener('click', () => moveCard(id, 1));
+      });
+    }
+    function setLayout(value) { const layout = Number(value); if (!VALID_LAYOUTS.includes(layout)) return; state.cards_per_page = layout; render(); }
+    function setFontSize(value) { state.fontSize = clamp(value, 12, 72); document.documentElement.style.setProperty('--card-font-size', `${state.fontSize}px`); document.getElementById('font-size-value').textContent = `${state.fontSize}px`; }
+    function updateLabel(id, label) { const card = getCard(id); if (card) card.label = String(label); }
+    function selectImage(id) { selectedCardId = getCard(id) ? id : null; render(); }
+    function addCard() { state.cards.push({ id: uniqueId(), label: '새 카드', image_data: placeholderImage(), imageTransform: copyTransform() }); render(); }
+    function cloneCard(id) { const card = getCard(id); if (!card) return; const copy = { ...card, id: uniqueId(`${card.id}-copy`), imageTransform: copyTransform(card.imageTransform) }; state.cards.splice(state.cards.indexOf(card) + 1, 0, copy); render(); }
+    function deleteCard(id) { const index = state.cards.findIndex(card => card.id === id); if (index < 0) return; state.cards.splice(index, 1); if (selectedCardId === id) selectedCardId = null; render(); }
+    function moveCard(id, delta) { const index = state.cards.findIndex(card => card.id === id); const target = index + Number(delta); if (index < 0 || target < 0 || target >= state.cards.length) return; [state.cards[index], state.cards[target]] = [state.cards[target], state.cards[index]]; render(); }
+    function replaceImage(id, file) { if (!file || !file.type.startsWith('image/')) return; const reader = new FileReader(); reader.onload = () => { const card = getCard(id); if (!card) return; card.image_data = String(reader.result); card.imageTransform = copyTransform(); render(); }; reader.readAsDataURL(file); }
+    function beginPointerOperation(event, details) {
+      event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId);
+      pointerOperation = { ...details, pointerId: event.pointerId, target: event.currentTarget, startX: event.clientX, startY: event.clientY };
+      event.currentTarget.addEventListener('pointermove', onPointerMove);
+      event.currentTarget.addEventListener('pointerup', endPointerOperation);
+      event.currentTarget.addEventListener('pointercancel', endPointerOperation);
+    }
+    function startImageDrag(event, id, frame) { const card = getCard(id); if (!card) return; beginPointerOperation(event, { type:'move', id, frame, startTransform:copyTransform(card.imageTransform) }); }
+    function startImageResize(event, id, frame, corner) { const card = getCard(id); if (!card) return; beginPointerOperation(event, { type:'resize', id, frame, corner, startTransform:copyTransform(card.imageTransform) }); }
+    function onPointerMove(event) {
+      const op = pointerOperation; if (!op || event.pointerId !== op.pointerId) return; const card = getCard(op.id); if (!card) return;
+      const rect = op.frame.getBoundingClientRect(); const dx = event.clientX - op.startX; const dy = event.clientY - op.startY;
+      if (op.type === 'move') {
+        card.imageTransform.x = clamp(op.startTransform.x + dx / rect.width * 100, -80, 80);
+        card.imageTransform.y = clamp(op.startTransform.y + dy / rect.height * 100, -80, 80);
+      } else {
+        const sx = op.corner.includes('e') ? 1 : -1; const sy = op.corner.includes('s') ? 1 : -1;
+        const delta = ((dx * sx) + (dy * sy)) / (2 * Math.max(1, Math.min(rect.width, rect.height)));
+        card.imageTransform.scale = clamp(op.startTransform.scale * (1 + delta * 2), .25, 4);
+      }
+      applyTransform(op.frame, card.imageTransform);
+    }
+    function endPointerOperation(event) {
+      const op = pointerOperation; if (!op || event.pointerId !== op.pointerId) return;
+      if (op.target.hasPointerCapture(event.pointerId)) op.target.releasePointerCapture(event.pointerId);
+      op.target.removeEventListener('pointermove', onPointerMove); op.target.removeEventListener('pointerup', endPointerOperation); op.target.removeEventListener('pointercancel', endPointerOperation);
+      pointerOperation = null;
+    }
+    function serializeState(value) { return JSON.stringify(value).replace(/</g, '\\u003c'); }
+    function saveHtml() {
+      const clone = document.documentElement.cloneNode(true); clone.querySelector('#aac-state').textContent = serializeState(state);
+      clone.querySelectorAll('.selected').forEach(node => node.classList.remove('selected'));
+      const html = '<!doctype html>\n' + clone.outerHTML; const blob = new Blob([html], { type:'text/html;charset=utf-8' }); const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href = url; link.download = 'aac-cards-edited.html'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+    document.addEventListener('pointerdown', event => { if (!event.target.closest('.card-image') && !event.target.closest('.toolbar')) { selectedCardId = null; document.querySelectorAll('.card-image.selected').forEach(node => node.classList.remove('selected')); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { selectedCardId = null; render(); } });
+    render();
+  </script>
+</body>
+</html>
