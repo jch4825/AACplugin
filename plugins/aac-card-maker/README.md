@@ -2,13 +2,19 @@
 
 `aac-card-maker`는 학생의 시각 프로필에 맞춘 AAC 그림과 편집 가능한 A4 인쇄용 HTML을 만드는 플러그인입니다. `create-aac-cards` 스킬이 프로필 선택, 이미지 프롬프트, 업로드 이미지 대체 흐름과 HTML 생성을 안내합니다.
 
-## ChatGPT 공개 플러그인으로 사용하기
+## ChatGPT에서 사용하기
+
+공개 승인을 받은 뒤에는 ChatGPT의 앱/플러그인 디렉터리에서 `AAC Card Maker`를 검색해 추가하면 됩니다. 일반 사용자는 이 저장소를 복제하거나 GitHub 마켓플레이스를 등록할 필요가 없습니다.
 
 이 패키지는 외부 서버 없이 동작하는 `skills-only` 플러그인입니다. 공개 ChatGPT 환경에서는 이미지 생성 기능이 없을 때 로컬 Windows 경로를 입력하지 말고 PNG, JPG, GIF, WebP 또는 SVG 이미지를 업로드해 주세요. 호스트가 휴대용 파일/코드 실행을 제공하면 `scripts/build-aac-html.py`를 사용하고, HTML이 생성된 경우에만 다운로드 가능한 결과를 보고합니다.
 
 프로필은 현재 세션 또는 호스트가 제공하는 작업공간 범위에서만 유지됩니다. 이 패키지는 사용자 간 또는 대화 간 프로필 저장 서버를 제공하지 않습니다.
 
-공개 제출 자료:
+## 개발자: 공개 제출 및 업데이트
+
+이 저장소는 플러그인의 소스와 로컬 테스트용 패키지를 제공합니다. GitHub 저장소나 `.agents/plugins/marketplace.json`에 등록하는 것만으로 ChatGPT 공개 등록이 완료되지는 않습니다. 개발자는 OpenAI Platform의 [플러그인 제출 포털](https://developers.openai.com/plugins/deploy/submission)에서 `Skills only`로 제출하고, 검수 승인 후 Publish해야 합니다.
+
+제출 시 사용할 자료는 다음과 같습니다.
 
 - [개인정보처리방침](../../docs/public/privacy-policy.md)
 - [이용약관](../../docs/public/terms-of-use.md)
@@ -17,11 +23,9 @@
 - [검수 테스트 케이스](../../docs/submission/test-cases.md)
 - [릴리스 노트](../../docs/submission/release-notes.md)
 
-공개 등록은 GitHub 저장소나 `.agents/plugins/marketplace.json`만으로 완료되지 않습니다. OpenAI Platform의 [플러그인 제출 포털](https://developers.openai.com/plugins/deploy/submission)에서 `Skills only`로 제출하고 검수 승인 후 Publish해야 합니다.
+## 개발자·테스트: Codex에서 GitHub로 설치
 
-## Codex에서 설치
-
-Codex CLI에서 이 저장소를 플러그인 마켓플레이스로 등록합니다.
+이 방법은 공개 ChatGPT 사용자를 위한 설치가 아니라, 개발자가 GitHub의 최신 소스를 Codex에서 직접 테스트할 때 사용합니다. Codex CLI에서 이 저장소를 플러그인 마켓플레이스로 등록합니다.
 
 ```text
 codex plugin marketplace add jch4825/AACplugin --ref main
@@ -38,7 +42,7 @@ create-aac-cards 스킬을 사용해서 "물 마시기", "화장실", "쉬는 �
 
 Codex 플러그인 설치와 마켓플레이스 구조는 [Codex Plugins](https://developers.openai.com/codex/plugins/)와 [Build plugins](https://developers.openai.com/codex/plugins/build)에서 확인할 수 있습니다.
 
-## Google Antigravity에서 설치
+## 개발자·테스트: Google Antigravity에서 설치
 
 Antigravity는 이 저장소의 Codex 전용 `.codex-plugin/plugin.json`을 직접 설치하지 않습니다. 대신 플러그인에 포함된 `create-aac-cards` 폴더를 Agent Skill로 사용합니다.
 
