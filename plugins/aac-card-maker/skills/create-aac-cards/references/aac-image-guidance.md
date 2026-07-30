@@ -19,4 +19,4 @@ If a requested label has multiple likely meanings, ask one question before promp
 
 ## Fallback
 
-When image generation is unavailable or fails, return the complete prompt for each card and request a local `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, or `.svg` path. Continue to JSON and HTML generation after paths are supplied.
+When image generation is unavailable or fails, return the complete prompt for each card and request an uploaded `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, or `.svg` image. Continue to JSON and HTML generation after the host supplies file references.

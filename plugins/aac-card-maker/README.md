@@ -1,6 +1,23 @@
 # AAC Card Maker
 
-`aac-card-maker`는 학생의 시각 프로필에 맞춘 AAC 그림과 편집 가능한 A4 인쇄용 HTML을 만드는 플러그인입니다. `create-aac-cards` 스킬이 프로필 선택, 이미지 프롬프트, 로컬 이미지 대체 경로와 HTML 생성을 안내합니다.
+`aac-card-maker`는 학생의 시각 프로필에 맞춘 AAC 그림과 편집 가능한 A4 인쇄용 HTML을 만드는 플러그인입니다. `create-aac-cards` 스킬이 프로필 선택, 이미지 프롬프트, 업로드 이미지 대체 흐름과 HTML 생성을 안내합니다.
+
+## ChatGPT 공개 플러그인으로 사용하기
+
+이 패키지는 외부 서버 없이 동작하는 `skills-only` 플러그인입니다. 공개 ChatGPT 환경에서는 이미지 생성 기능이 없을 때 로컬 Windows 경로를 입력하지 말고 PNG, JPG, GIF, WebP 또는 SVG 이미지를 업로드해 주세요. 호스트가 휴대용 파일/코드 실행을 제공하면 `scripts/build-aac-html.py`를 사용하고, HTML이 생성된 경우에만 다운로드 가능한 결과를 보고합니다.
+
+프로필은 현재 세션 또는 호스트가 제공하는 작업공간 범위에서만 유지됩니다. 이 패키지는 사용자 간 또는 대화 간 프로필 저장 서버를 제공하지 않습니다.
+
+공개 제출 자료:
+
+- [개인정보처리방침](../../docs/public/privacy-policy.md)
+- [이용약관](../../docs/public/terms-of-use.md)
+- [지원 안내](../../docs/public/support.md)
+- [제출용 시작 프롬프트](../../docs/submission/starter-prompts.md)
+- [검수 테스트 케이스](../../docs/submission/test-cases.md)
+- [릴리스 노트](../../docs/submission/release-notes.md)
+
+공개 등록은 GitHub 저장소나 `.agents/plugins/marketplace.json`만으로 완료되지 않습니다. OpenAI Platform의 [플러그인 제출 포털](https://developers.openai.com/plugins/deploy/submission)에서 `Skills only`로 제출하고 검수 승인 후 Publish해야 합니다.
 
 ## Codex에서 설치
 
@@ -54,7 +71,13 @@ Antigravity의 스킬 검색 위치와 플러그인 형식은 [Antigravity Skill
 
 ## 수동으로 HTML 생성
 
-플러그인 루트에서 카드 JSON과 출력 경로를 지정해 빌더를 실행합니다.
+플러그인 루트에서 카드 JSON과 출력 경로를 지정해 휴대용 Python 빌더를 실행합니다.
+
+```powershell
+python scripts/build-aac-html.py --InputJson examples/sample-cards.json --OutputHtml examples/sample-aac-cards.html
+```
+
+Windows/Codex 환경에서 Python 실행이 제공되지 않을 때는 기존 PowerShell 빌더를 사용할 수 있습니다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-aac-html.ps1 -InputJson examples/sample-cards.json -OutputHtml examples/sample-aac-cards.html
@@ -68,7 +91,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-aac-html.ps1 -
 - 카드의 그림 영역을 벗어난 부분은 잘리며, 글자 크기·위치·배율은 `HTML 저장` 결과에 유지됩니다.
 - 선택 테두리와 조절점은 인쇄되지 않습니다.
 
-최종 사용 환경에는 Codex, Windows PowerShell 5.1 이상, 최신 Chrome 또는 Edge, 로컬 이미지가 필요합니다. Node.js, npm, Python, 웹 서버, 데이터베이스, 외부 JavaScript 라이브러리, 별도 OpenAI API 키와 별도 PDF 프로그램은 필요하지 않습니다. 이미지 생성 기능과 브라우저의 PDF 저장은 선택 사항입니다.
+Codex/Windows 사용에는 PowerShell 5.1 이상과 최신 Chrome 또는 Edge가 필요할 수 있습니다. ChatGPT 사용에는 호스트가 제공하는 파일 업로드 및 휴대용 코드 실행 기능을 사용합니다. Node.js, npm, 웹 서버, 데이터베이스, 외부 JavaScript 라이브러리, 별도 OpenAI API 키, 별도 PDF 프로그램은 필요하지 않습니다. 이미지 생성 기능과 브라우저의 PDF 저장은 선택 사항입니다.
 
 ## 개인정보와 파일 보호
 
