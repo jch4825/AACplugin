@@ -1,6 +1,6 @@
 # Student profile schema
 
-Store one UTF-8 Markdown file per pseudonym. Use a filesystem-safe alias for the filename and never request a real name, diagnosis, age, or medical history by default.
+When the host provides writable profile storage, store one UTF-8 Markdown file per pseudonym within the current session or workspace. Otherwise keep the profile in the current conversation and do not promise persistence across chats. Use a filesystem-safe alias for the filename and never request a real name, diagnosis, age, or medical history by default.
 
 ## Fields
 
