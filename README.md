@@ -93,4 +93,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-tests.ps1
 
 ## 라이선스
 
-이 저장소의 라이선스는 [LICENSE](LICENSE)를 확인하세요.
+이 저장소의 소스 코드, 스킬, 빌더, HTML 템플릿 및 직접 만든 예제 자산은 **MIT License**로 배포합니다. 저작권 고지와 라이선스 문구를 유지하면 사용·수정·재배포·상업적 이용이 가능합니다.
+
+전체 조건은 [LICENSE](LICENSE)에서 확인하세요. 외부 글꼴·아이콘·이미지 또는 이미지 생성 서비스의 결과물에는 해당 자산의 별도 이용 조건이 우선할 수 있습니다.

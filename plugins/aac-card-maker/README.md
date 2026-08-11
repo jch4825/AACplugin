@@ -107,6 +107,10 @@ Codex/Windows 사용에는 PowerShell 5.1 이상과 최신 Chrome 또는 Edge가
 - 이미지와 결과물은 로컬 경로에서 처리합니다.
 - 기존 프로필이나 HTML을 자동으로 덮어쓰지 않습니다.
 
+## 라이선스
+
+플러그인 코드, 스킬, 빌더, HTML 템플릿과 직접 만든 예제 자산은 저장소 루트의 [MIT License](../../LICENSE)로 배포합니다. 외부 글꼴·아이콘·이미지 또는 이미지 생성 서비스 결과물에는 별도 이용 조건이 적용될 수 있습니다.
+
 ## 예제
 
 `examples/sample-cards.json`과 `examples/images/`에는 비식별 SVG 예시가 포함되어 있습니다. `examples/sample-aac-cards.html`을 브라우저에서 열어 전체 편집 흐름을 확인할 수 있습니다.
