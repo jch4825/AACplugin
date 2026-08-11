@@ -113,6 +113,7 @@ def embed_cards(metadata: dict, cards: list[dict], input_directory: Path) -> dic
     return {
         **metadata,
         "fontSize": 32,
+        "fontFamily": "Noto Sans KR, Arial, sans-serif",
         "cards": embedded_cards,
     }
 

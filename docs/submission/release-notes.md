@@ -13,3 +13,12 @@ This initial public-submission package provides a skills-only AAC card workflow 
 - Includes public privacy, terms, support, licensing, starter-prompt, and reviewer-test materials.
 
 Reviewer fixtures are included under `tests/fixtures/` and `plugins/aac-card-maker/examples/`.
+
+## AAC Card Maker 0.3.0
+
+This update adds lightweight typography controls to the standalone A4 editor.
+
+- Change the default font family and label size for the whole card set while edit mode is enabled.
+- Override font family or size on an individual card when a longer label needs different treatment.
+- Reset a card to the global defaults or clear all card-level overrides with one action.
+- Preserve the existing image replacement, image positioning, layout, save, and print behavior.

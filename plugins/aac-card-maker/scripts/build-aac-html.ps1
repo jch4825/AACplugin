@@ -98,6 +98,7 @@ try {
         profile_alias = $profileAlias
         cards_per_page = $cardsPerPage
         fontSize = 32
+        fontFamily = 'Noto Sans KR, Arial, sans-serif'
         cards = @($embeddedCards)
     }
     $json = $state | ConvertTo-Json -Depth 8 -Compress

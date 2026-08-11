@@ -61,6 +61,13 @@ try {
         'saveHtml',
         'fontSize',
         'setFontSize',
+        'fontFamily',
+        'setFontFamily',
+        'setCardFontSize',
+        'setCardFontFamily',
+        'resetCardStyle',
+        'applyStyleToAll',
+        'card-style-controls',
         'imageTransform',
         'dblclick',
         'pointerdown',
@@ -78,6 +85,7 @@ try {
     Assert-True $stateMatch.Success 'Generated HTML contains serialized editor state'
     $embeddedState = $stateMatch.Groups['json'].Value | ConvertFrom-Json
     Assert-Equal $embeddedState.fontSize 32 'Default global font size is serialized'
+    Assert-Equal $embeddedState.fontFamily 'Noto Sans KR, Arial, sans-serif' 'Default global font family is serialized'
     Assert-Equal $embeddedState.cards[0].imageTransform.scale 1 'Default image scale is serialized'
     Assert-Equal $embeddedState.cards[0].imageTransform.x 0 'Default image X position is serialized'
     Assert-Equal $embeddedState.cards[0].imageTransform.y 0 'Default image Y position is serialized'

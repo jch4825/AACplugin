@@ -10,6 +10,7 @@
       color: #172033;
       background: #eef1f5;
       --card-font-size: 32px;
+      --card-font-family: "Noto Sans KR", Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; }
@@ -41,6 +42,10 @@
     .font-size-control { display: flex; align-items: center; gap: 6px; font-weight: 700; }
     #font-size { width: 140px; }
     #font-size-value { min-width: 46px; font-variant-numeric: tabular-nums; }
+    .font-family-control { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    #font-family { max-width: 180px; }
+    .editor-style-controls { display: none; align-items: center; gap: 6px; }
+    body.editing .editor-style-controls { display: flex; }
     #pages {
       display: grid;
       justify-content: center;
@@ -149,6 +154,18 @@
       padding: 4px 7px;
       font-size: 12px;
     }
+    .card-style-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .card-style-controls select { max-width: 150px; padding: 3px 4px; font-size: 11px; }
+    .card-style-controls input { width: 58px; padding: 3px 4px; font-size: 11px; }
+    .card-style-controls button { padding: 3px 5px; font-size: 11px; }
     .image-input { display: none; }
     .selection-outline {
       position: absolute;
@@ -211,10 +228,21 @@
       <button type="button" data-layout="4" onclick="setLayout(4)">4</button>
       <button type="button" data-layout="8" onclick="setLayout(8)">8</button>
     </div>
-    <label class="font-size-control" for="font-size">전체 글자 크기
+    <label class="font-size-control editor-style-controls edit-only" for="font-size">전체 글자 크기
       <input id="font-size" type="range" min="12" max="72" step="1" oninput="setFontSize(this.value)">
       <output id="font-size-value" for="font-size">32px</output>
     </label>
+    <label class="font-family-control editor-style-controls edit-only" for="font-family">전체 글꼴
+      <select id="font-family" onchange="setFontFamily(this.value)">
+        <option value="Noto Sans KR, Arial, sans-serif">고딕 (Noto Sans KR)</option>
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="Malgun Gothic, Noto Sans KR, sans-serif">맑은 고딕</option>
+        <option value="Noto Serif KR, serif">명조 (Noto Serif KR)</option>
+        <option value="serif">명조 (기본)</option>
+        <option value="sans-serif">고딕 (기본)</option>
+      </select>
+    </label>
+    <button type="button" class="editor-style-controls edit-only" onclick="applyStyleToAll()">전체 카드에 적용</button>
     <button type="button" onclick="addCard()">카드 추가</button>
     <button type="button" onclick="saveHtml()">HTML 저장</button>
     <button type="button" onclick="window.print()">인쇄</button>
@@ -222,13 +250,32 @@
   <main id="pages"></main>
 
   <script>
-    /*__AAC_STATE_START__*/const state = {"title":"생활 AAC 카드 예제","profile_alias":"sample-student","cards_per_page":4,"fontSize":32,"cards":[{"id":"drink-water","label":"물 마시기","image_data":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgODAwIDgwMCIgcm9sZT0iaW1nIj4NCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI4MDAiIGZpbGw9IiNmNGY4ZmIiLz4NCiAgPHBhdGggZD0iTTMwMCAxNTVoMjAwbC0yNCA0MzBjLTMgNDQtMzkgNzgtODMgNzhoLTE4Yy00NCAwLTgwLTM0LTgzLTc4eiIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMWUzYTVmIiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxwYXRoIGQ9Ik0zMTAgMzYwaDE4MGwtMTMgMjI1Yy0zIDM1LTMxIDYyLTY2IDYyaC01NGMtMzUgMC02My0yNy02Ni02MnoiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9IjAuODUiLz4NCiAgPGVsbGlwc2UgY3g9IjQwMCIgY3k9IjE1NSIgcng9IjEwMCIgcnk9IjI3IiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMxZTNhNWYiIHN0cm9rZS13aWR0aD0iMTgiLz4NCiAgPHBhdGggZD0iTTUyMCAyNzBjNzUgMzAgMTA4IDgyIDkzIDE1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWUzYTVmIiBzdHJva2Utd2lkdGg9IjIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCjwvc3ZnPg0K","imageTransform":{"scale":1,"x":0,"y":0}},{"id":"use-toilet","label":"화장실 가기","image_data":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgODAwIDgwMCIgcm9sZT0iaW1nIj4NCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI4MDAiIGZpbGw9IiNmN2Y3ZjIiLz4NCiAgPHJlY3QgeD0iMjUwIiB5PSIxMjUiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjM1IiByeD0iMjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxOCIvPg0KICA8cmVjdCB4PSIyODIiIHk9IjE2NSIgd2lkdGg9IjIzNiIgaGVpZ2h0PSIxNTUiIHJ4PSIxNiIgZmlsbD0iI2UyZThmMCIvPg0KICA8cGF0aCBkPSJNMjIwIDM1NWgzNjBjMCAxNDAtNTUgMjQ1LTE4MCAyNDVTMjIwIDQ5NSAyMjAgMzU1eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxlbGxpcHNlIGN4PSI0MDAiIGN5PSIzNTUiIHJ4PSIxODAiIHJ5PSI2OCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxlbGxpcHNlIGN4PSI0MDAiIGN5PSIzNTUiIHJ4PSIxMDUiIHJ5PSIzMiIgZmlsbD0iI2NiZDVlMSIvPg0KICA8cGF0aCBkPSJNMzE1IDU5MGgxNzBsMzAgODBIMjg1eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxjaXJjbGUgY3g9IjUwNSIgY3k9IjIwNSIgcj0iMTciIGZpbGw9IiMzOGJkZjgiLz4NCjwvc3ZnPg0K","imageTransform":{"scale":1,"x":0,"y":0}}]};/*__AAC_STATE_END__*/
+    /*__AAC_STATE_START__*/const state = {"title":"생활 AAC 카드 예제","profile_alias":"sample-student","cards_per_page":4,"fontSize":32,"fontFamily":"Noto Sans KR, Arial, sans-serif","cards":[{"id":"drink-water","label":"물 마시기","image_data":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgODAwIDgwMCIgcm9sZT0iaW1nIj4NCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI4MDAiIGZpbGw9IiNmNGY4ZmIiLz4NCiAgPHBhdGggZD0iTTMwMCAxNTVoMjAwbC0yNCA0MzBjLTMgNDQtMzkgNzgtODMgNzhoLTE4Yy00NCAwLTgwLTM0LTgzLTc4eiIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMWUzYTVmIiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxwYXRoIGQ9Ik0zMTAgMzYwaDE4MGwtMTMgMjI1Yy0zIDM1LTMxIDYyLTY2IDYyaC01NGMtMzUgMC02My0yNy02Ni02MnoiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9IjAuODUiLz4NCiAgPGVsbGlwc2UgY3g9IjQwMCIgY3k9IjE1NSIgcng9IjEwMCIgcnk9IjI3IiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMxZTNhNWYiIHN0cm9rZS13aWR0aD0iMTgiLz4NCiAgPHBhdGggZD0iTTUyMCAyNzBjNzUgMzAgMTA4IDgyIDkzIDE1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWUzYTVmIiBzdHJva2Utd2lkdGg9IjIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCjwvc3ZnPg0K","imageTransform":{"scale":1,"x":0,"y":0}},{"id":"use-toilet","label":"화장실 가기","image_data":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgODAwIDgwMCIgcm9sZT0iaW1nIj4NCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI4MDAiIGZpbGw9IiNmN2Y3ZjIiLz4NCiAgPHJlY3QgeD0iMjUwIiB5PSIxMjUiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjM1IiByeD0iMjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxOCIvPg0KICA8cmVjdCB4PSIyODIiIHk9IjE2NSIgd2lkdGg9IjIzNiIgaGVpZ2h0PSIxNTUiIHJ4PSIxNiIgZmlsbD0iI2UyZThmMCIvPg0KICA8cGF0aCBkPSJNMjIwIDM1NWgzNjBjMCAxNDAtNTUgMjQ1LTE4MCAyNDVTMjIwIDQ5NSAyMjAgMzU1eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxlbGxpcHNlIGN4PSI0MDAiIGN5PSIzNTUiIHJ4PSIxODAiIHJ5PSI2OCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4Ii8+DQogIDxlbGxpcHNlIGN4PSI0MDAiIGN5PSIzNTUiIHJ4PSIxMDUiIHJ5PSIzMiIgZmlsbD0iI2NiZDVlMSIvPg0KICA8cGF0aCBkPSJNMzE1IDU5MGgxNzBsMzAgODBIMjg1eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxjaXJjbGUgY3g9IjUwNSIgY3k9IjIwNSIgcj0iMTciIGZpbGw9IiMzOGJkZjgiLz4NCjwvc3ZnPg0K","imageTransform":{"scale":1,"x":0,"y":0}}]};/*__AAC_STATE_END__*/
     let editing = false;
     let selectedCardId = null;
     let pointerOperation = null;
+    const DEFAULT_FONT_FAMILY = "Noto Sans KR, Arial, sans-serif";
+    const DEFAULT_FONT_SIZE = 32;
+    const FONT_FAMILIES = [
+      DEFAULT_FONT_FAMILY,
+      "Arial, sans-serif",
+      "Malgun Gothic, Noto Sans KR, sans-serif",
+      "Noto Serif KR, serif",
+      "serif",
+      "sans-serif"
+    ];
 
     function clamp(value, minimum, maximum) {
       return Math.min(maximum, Math.max(minimum, Number(value)));
+    }
+
+    function normalizeFontSize(value) {
+      const numeric = Number(value);
+      return clamp(Number.isFinite(numeric) ? numeric : DEFAULT_FONT_SIZE, 12, 72);
+    }
+
+    function normalizeFontFamily(value) {
+      return FONT_FAMILIES.indexOf(value) === -1 ? DEFAULT_FONT_FAMILY : value;
     }
 
     function normalizeTransform(value) {
@@ -240,9 +287,16 @@
       };
     }
 
-    state.fontSize = clamp(Number(state.fontSize) || 32, 12, 72);
+    state.fontSize = normalizeFontSize(state.fontSize);
+    state.fontFamily = normalizeFontFamily(state.fontFamily);
     state.cards.forEach(function (card) {
       card.imageTransform = normalizeTransform(card.imageTransform);
+      if (card.fontSize !== undefined && card.fontSize !== null && card.fontSize !== "") {
+        card.fontSize = normalizeFontSize(card.fontSize);
+      }
+      if (card.fontFamily !== undefined && card.fontFamily !== null && card.fontFamily !== "") {
+        if (FONT_FAMILIES.indexOf(card.fontFamily) === -1) delete card.fontFamily;
+      }
     });
 
     function cardIndex(cardId) {
@@ -269,6 +323,30 @@
       button.className = className || "edit-only";
       button.addEventListener("click", action);
       return button;
+    }
+
+    function populateFontSelect(select, selectedValue, includeDefault) {
+      if (includeDefault) {
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "전체 설정 사용";
+        select.appendChild(defaultOption);
+      }
+      const labels = ["고딕 (Noto Sans KR)", "Arial", "맑은 고딕", "명조 (Noto Serif KR)", "명조 (기본)", "고딕 (기본)"];
+      FONT_FAMILIES.forEach(function (family, index) {
+        const option = document.createElement("option");
+        option.value = family;
+        option.textContent = labels[index];
+        select.appendChild(option);
+      });
+      select.value = selectedValue || (includeDefault ? "" : state.fontFamily);
+    }
+
+    function applyLabelStyle(label, card) {
+      if (card.fontFamily) label.style.fontFamily = card.fontFamily;
+      else label.style.removeProperty("font-family");
+      if (card.fontSize) label.style.fontSize = card.fontSize + "px";
+      else label.style.removeProperty("font-size");
     }
 
     function createCard(card) {
@@ -313,6 +391,7 @@
       label.className = "card-label";
       label.setAttribute("contenteditable", editing ? "true" : "false");
       label.textContent = card.label;
+      applyLabelStyle(label, card);
       label.addEventListener("input", function () {
         updateLabel(card.id, label.textContent);
       });
@@ -333,6 +412,36 @@
       });
       fileLabel.appendChild(fileInput);
       controls.appendChild(fileLabel);
+      const styleControls = document.createElement("div");
+      styleControls.className = "card-style-controls";
+      const fontLabel = document.createElement("label");
+      fontLabel.textContent = "글꼴";
+      const fontSelect = document.createElement("select");
+      fontSelect.setAttribute("aria-label", "카드 글꼴");
+      populateFontSelect(fontSelect, card.fontFamily || "", true);
+      fontSelect.addEventListener("change", function () {
+        setCardFontFamily(card.id, fontSelect.value);
+      });
+      fontLabel.appendChild(fontSelect);
+      styleControls.appendChild(fontLabel);
+      const sizeLabel = document.createElement("label");
+      sizeLabel.textContent = "크기";
+      const sizeInput = document.createElement("input");
+      sizeInput.className = "card-style-size";
+      sizeInput.type = "number";
+      sizeInput.min = "12";
+      sizeInput.max = "72";
+      sizeInput.step = "1";
+      sizeInput.value = card.fontSize || "";
+      sizeInput.placeholder = "전체: " + state.fontSize + "px";
+      sizeInput.setAttribute("aria-label", "카드 글자 크기");
+      sizeInput.addEventListener("change", function () {
+        setCardFontSize(card.id, sizeInput.value);
+      });
+      sizeLabel.appendChild(sizeInput);
+      styleControls.appendChild(sizeLabel);
+      styleControls.appendChild(makeButton("기본값", function () { resetCardStyle(card.id); }));
+      controls.appendChild(styleControls);
       controls.appendChild(makeButton("복제", function () { cloneCard(card.id); }));
       controls.appendChild(makeButton("삭제", function () { deleteCard(card.id); }));
       controls.appendChild(makeButton("앞으로", function () { moveCard(card.id, -1); }));
@@ -348,8 +457,13 @@
       document.title = state.title;
       document.getElementById("document-title").textContent = state.title;
       document.documentElement.style.setProperty("--card-font-size", state.fontSize + "px");
-      document.getElementById("font-size").value = state.fontSize;
-      document.getElementById("font-size-value").textContent = state.fontSize + "px";
+      document.documentElement.style.setProperty("--card-font-family", state.fontFamily);
+      const fontSizeControl = document.getElementById("font-size");
+      const fontSizeValue = document.getElementById("font-size-value");
+      const fontFamilyControl = document.getElementById("font-family");
+      if (fontSizeControl) fontSizeControl.value = state.fontSize;
+      if (fontSizeValue) fontSizeValue.textContent = state.fontSize + "px";
+      if (fontFamilyControl) fontFamilyControl.value = state.fontFamily;
       const pages = document.getElementById("pages");
       pages.replaceChildren();
 
@@ -403,10 +517,50 @@
     }
 
     function setFontSize(value) {
-      state.fontSize = clamp(value, 12, 72);
+      state.fontSize = normalizeFontSize(value);
       document.documentElement.style.setProperty("--card-font-size", state.fontSize + "px");
       document.getElementById("font-size").value = state.fontSize;
       document.getElementById("font-size-value").textContent = state.fontSize + "px";
+      document.querySelectorAll(".card-style-size").forEach(function (input) {
+        if (!input.value) input.placeholder = "전체: " + state.fontSize + "px";
+      });
+    }
+
+    function setFontFamily(value) {
+      state.fontFamily = normalizeFontFamily(value);
+      document.documentElement.style.setProperty("--card-font-family", state.fontFamily);
+    }
+
+    function setCardFontSize(cardId, value) {
+      const index = cardIndex(cardId);
+      if (index === -1) return;
+      if (String(value).trim() === "") delete state.cards[index].fontSize;
+      else state.cards[index].fontSize = normalizeFontSize(value);
+      render();
+    }
+
+    function setCardFontFamily(cardId, value) {
+      const index = cardIndex(cardId);
+      if (index === -1) return;
+      if (!value) delete state.cards[index].fontFamily;
+      else state.cards[index].fontFamily = normalizeFontFamily(value);
+      render();
+    }
+
+    function resetCardStyle(cardId) {
+      const index = cardIndex(cardId);
+      if (index === -1) return;
+      delete state.cards[index].fontFamily;
+      delete state.cards[index].fontSize;
+      render();
+    }
+
+    function applyStyleToAll() {
+      state.cards.forEach(function (card) {
+        delete card.fontFamily;
+        delete card.fontSize;
+      });
+      render();
     }
 
     function replaceImage(cardId, file) {
@@ -445,6 +599,8 @@
         image_data: state.cards[index].image_data,
         imageTransform: normalizeTransform(state.cards[index].imageTransform)
       };
+      if (state.cards[index].fontFamily) copy.fontFamily = state.cards[index].fontFamily;
+      if (state.cards[index].fontSize) copy.fontSize = state.cards[index].fontSize;
       state.cards.splice(index + 1, 0, copy);
       render();
     }

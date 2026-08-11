@@ -25,7 +25,7 @@ $workflow = $skill.Substring($workflowStart, $workflowEnd - $workflowStart)
 Assert-InOrder $workflow @('Existing profile', 'New profile', 'Default profile', 'image generation') 'No-profile scenario'
 Assert-InOrder $workflow @('alias', 'visual_style', 'visual_complexity', 'concept_range', 'sensory_constraints', 'card_size_constraints') 'New-profile scenario'
 Assert-True ($workflow.Contains('one question at a time')) 'New-profile scenario requires one question at a time'
-Assert-InOrder $workflow @('image generation is unavailable', 'local image path', 'build-aac-html.ps1') 'Image fallback scenario'
+Assert-InOrder $workflow @('image generation is unavailable', 'uploaded image', 'build-aac-html.ps1') 'Image fallback scenario'
 Assert-True ($guidance.Contains('resting')) 'Ambiguity scenario names the resting interpretation'
 Assert-True ($guidance.Contains('using the toilet')) 'Ambiguity scenario names the toilet interpretation'
 Assert-True ($guidance.Contains('ask one question')) 'Ambiguity scenario limits clarification to one question'
